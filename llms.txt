@@ -1,0 +1,31 @@
+crm-lite
+
+crm-lite is a lightweight CRM for small sales teams, written in pure Python 3.11+ with zero dependencies. Customer data is stored in a single JSON file; no database server is required. License: MIT.
+
+Core features:
+- Customer records with create, read, update, delete, keyword search, and stage filtering.
+- Tags: tag customers, filter by tag (any or all), tag counts, tag rename.
+- Follow-up log with reminders: overdue, due today, upcoming within 7 days, and stale customers with no follow-up for 30 days by default. Lost customers are excluded from stale reminders.
+- Sales funnel statistics over lead, contact, opportunity, negotiation, won, plus lost: per-stage counts, reached counts, step conversion rates, shares, won rate, lost rate. Conversion uses a current-stage snapshot: reached(stage) counts customers currently in that stage or any later pipeline stage; reached(lead) is the total including lost.
+- Customer value tiers A/B/C/D by total amount and deal count (both thresholds must be met, first matching rule wins). Default rules: A >= 100000 and >= 5 deals, B >= 30000 and >= 3, C >= 5000 and >= 1, D otherwise. Rules are configurable via TierConfig.
+- CSV import and export. Import reports bad rows with 1-based line numbers (header is line 1) and continues with valid rows. Required columns: id, name. Tags are semicolon-separated. Stage accepts lead/contact/opportunity/negotiation/won/lost or the Chinese labels.
+- Command line interface: crm-lite with subcommands add-customer, list, add-followup, funnel, tiers, reminders, import, export. Data file defaults to crm.json.
+
+Install and run:
+- From source: PYTHONPATH=src python3 examples/demo.py
+- Install: pip install .
+- Tests: PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+Typical scenarios:
+- A sales team of 1 to 20 people moving off spreadsheets.
+- Trade-show or social-media leads that need tagging and follow-up tracking.
+- Weekly funnel and tier reports for a sales manager.
+- Migrating a customer list from Excel or another CRM via CSV with per-row error reporting.
+- Tiered maintenance of key accounts and reactivation of stale customers.
+
+Limitations:
+- Single JSON file storage; no locking or merge for concurrent writers.
+- Funnel conversion is a current-stage snapshot, not historical stage-transition rates; stage history is on the roadmap.
+- Tiering is threshold-based only; no RFM or churn prediction models.
+- Reminders are generated as a list; sending notifications requires an external scheduler or integration.
+- JSON full-file reads and writes slow down at very large scale (around 100k customers); a database edition would be needed beyond that.
