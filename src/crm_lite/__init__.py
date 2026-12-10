@@ -1,34 +1,138 @@
 """crm-lite: lightweight CRM for small sales teams. Zero dependencies."""
+from .dedupe import (
+    DuplicateGroup,
+    MergeAudit,
+    PairScore,
+    find_duplicates,
+    merge_pair,
+    normalize_company,
+    normalize_email,
+    normalize_name,
+    normalize_phone,
+    pair_score,
+)
 from .funnel import FunnelResult, funnel_stats
-from .io_csv import CsvError, export_csv, export_csv_file, import_csv, import_csv_file
-from .models import PIPELINE, Customer, FollowUp, Stage
-from .reminders import Reminder, format_reminders, generate_reminders
-from .store import CRMStore
+from .health import HealthReport, HealthScore, grade_for, health_report, health_score
+from .io_csv import (
+    CsvError,
+    ImportReport,
+    export_csv,
+    export_csv_file,
+    export_segment,
+    import_csv,
+    import_csv_file,
+    import_csv_report,
+)
+from .models import (
+    PIPELINE,
+    TERMINAL_STAGES,
+    Activity,
+    Customer,
+    FollowUp,
+    Stage,
+    StageTransition,
+    check_transition,
+)
+from .pipeline import (
+    DEFAULT_PROBABILITIES,
+    Forecast,
+    PipelineReport,
+    StageFlow,
+    StageForecast,
+    ever_reached_index,
+    pipeline_report,
+    revenue_forecast,
+    stage_entered_at,
+)
+from .reminders import (
+    OwnerSummary,
+    Reminder,
+    format_reminders,
+    format_reminders_by_owner,
+    generate_reminders,
+    owner_summaries,
+    reminders_by_owner,
+    reminders_to_ics,
+)
+from .sequences import (
+    DueStep,
+    Enrollment,
+    SequencePlan,
+    SequenceStep,
+    due_steps,
+    format_due_steps,
+    render_template,
+)
+from .store import CRMStore, TimelineEvent
 from .tiers import TierConfig, TierResult, TierRule, classify, tier_stats, value_score
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 __all__ = [
+    "DEFAULT_PROBABILITIES",
     "PIPELINE",
+    "TERMINAL_STAGES",
+    "Activity",
     "CRMStore",
     "CsvError",
     "Customer",
+    "DueStep",
+    "DuplicateGroup",
+    "Enrollment",
     "FollowUp",
+    "Forecast",
     "FunnelResult",
+    "HealthReport",
+    "HealthScore",
+    "ImportReport",
+    "MergeAudit",
+    "OwnerSummary",
+    "PairScore",
+    "PipelineReport",
     "Reminder",
+    "SequencePlan",
+    "SequenceStep",
     "Stage",
+    "StageFlow",
+    "StageForecast",
+    "StageTransition",
     "TierConfig",
     "TierResult",
     "TierRule",
+    "TimelineEvent",
     "__version__",
+    "check_transition",
     "classify",
+    "due_steps",
+    "ever_reached_index",
     "export_csv",
     "export_csv_file",
+    "export_segment",
+    "find_duplicates",
+    "format_due_steps",
     "format_reminders",
+    "format_reminders_by_owner",
     "funnel_stats",
     "generate_reminders",
+    "grade_for",
+    "health_report",
+    "health_score",
     "import_csv",
     "import_csv_file",
+    "import_csv_report",
+    "merge_pair",
+    "normalize_company",
+    "normalize_email",
+    "normalize_name",
+    "normalize_phone",
+    "owner_summaries",
+    "pair_score",
+    "pipeline_report",
+    "reminders_by_owner",
+    "reminders_to_ics",
+    "render_template",
+    "revenue_forecast",
+    "stage_entered_at",
     "tier_stats",
     "value_score",
 ]

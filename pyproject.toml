@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crm-lite"
-version = "0.1.0"
-description = "Lightweight CRM for small sales teams: customers, tags, follow-up reminders, funnel stats, value tiers, CSV import/export. Zero dependencies."
+version = "2.0.0"
+description = "Lightweight CRM for freelancers and small sales teams: customers, tags, follow-up reminders and sequences, funnel and pipeline analytics, revenue forecast, health scores, dedupe merging, CSV import/export. Zero dependencies."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "crm-lite contributors" }]
-keywords = ["crm", "sales", "funnel", "customer", "follow-up", "csv"]
+keywords = ["crm", "sales", "funnel", "pipeline", "forecast", "customer", "follow-up", "dedupe", "csv"]
 dependencies = []
 
 [project.scripts]

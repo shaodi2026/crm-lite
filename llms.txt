@@ -1,31 +1,42 @@
 crm-lite
 
-crm-lite is a lightweight CRM for small sales teams, written in pure Python 3.11+ with zero dependencies. Customer data is stored in a single JSON file; no database server is required. License: MIT.
+crm-lite 2.0.0 is a lightweight CRM for freelancers and small sales teams (1-20 people), written in pure Python 3.11+ with zero dependencies. All data (customers, follow-ups, stage history, activity log, follow-up sequences, merge audits) lives in a single JSON file; no database server or account system is required. License: MIT.
 
 Core features:
-- Customer records with create, read, update, delete, keyword search, and stage filtering.
-- Tags: tag customers, filter by tag (any or all), tag counts, tag rename.
-- Follow-up log with reminders: overdue, due today, upcoming within 7 days, and stale customers with no follow-up for 30 days by default. Lost customers are excluded from stale reminders.
-- Sales funnel statistics over lead, contact, opportunity, negotiation, won, plus lost: per-stage counts, reached counts, step conversion rates, shares, won rate, lost rate. Conversion uses a current-stage snapshot: reached(stage) counts customers currently in that stage or any later pipeline stage; reached(lead) is the total including lost.
+- Customer records with create, read, update, delete, keyword search, and filtering by stage, tag (any/all), and owner. Fields include owner, expected deal amount, and stage entry date. Money values are validated finite and non-negative; analytics use Decimal arithmetic.
+- Stage transitions are validated and recorded: won is terminal, lost can only reopen to lead, illegal moves raise ValueError and change nothing.
+- Follow-up log with reminders: overdue, due today, upcoming within 7 days, and stale customers (30 days by default), with escalation levels L1-L3 for overdue/stale items, per-owner summaries, and iCalendar (.ics) export. Lost customers are excluded from stale reminders.
+- Follow-up sequences: multi-step cadences (day offset, channel, template with {name}/{company}/{owner} placeholders), enrollments, a due-step work queue, and step completion that records a real follow-up.
+- Sales funnel statistics over lead, contact, opportunity, negotiation, won, plus lost: per-stage counts, reached counts, snapshot conversion rates, shares, won rate, lost rate.
+- Pipeline flow analytics from recorded stage history: entered counts, historical conversion, current and completed stage dwell times, loss points by exit stage, transition matrix, and bottleneck stage.
+- Weighted revenue forecast (an estimate, labeled as such): sum of expected_amount times per-stage probability (defaults lead 0.05, contact 0.15, opportunity 0.35, negotiation 0.65), computed with Decimal; realized won revenue reported separately; pipeline customers without an expected amount are counted.
+- Customer health score 0-100 with a fully stated formula: recency 40 (<=7d:40, <=30d:30, <=60d:20, <=90d:10), frequency 30 (follow-ups in last 90 days, capped at 6), value 30 (>=100000:30, >=30000:22, >=5000:14, >0:7). Grades: healthy >=75, watch >=50, at_risk >=25, critical below; lost customers score 0.
 - Customer value tiers A/B/C/D by total amount and deal count (both thresholds must be met, first matching rule wins). Default rules: A >= 100000 and >= 5 deals, B >= 30000 and >= 3, C >= 5000 and >= 1, D otherwise. Rules are configurable via TierConfig.
-- CSV import and export. Import reports bad rows with 1-based line numbers (header is line 1) and continues with valid rows. Required columns: id, name. Tags are semicolon-separated. Stage accepts lead/contact/opportunity/negotiation/won/lost or the Chinese labels.
-- Command line interface: crm-lite with subcommands add-customer, list, add-followup, funnel, tiers, reminders, import, export. Data file defaults to crm.json.
+- Duplicate detection and audited merging: pair scoring by normalized email (1.0), phone (0.95), name+company similarity (0.80-0.90); groups via union-find over bucketed candidates. Merging is explicit and produces an audit of fields taken from the dropped record and conflicts discarded; follow-ups, transitions, and activities move to the kept customer.
+- Interaction timeline per customer merging creation, follow-ups, stage changes, and activity log entries.
+- CSV import/export. Import accepts English or Chinese header aliases and explicit field maps, parses money with Decimal (thousands separators and currency symbols accepted; NaN/inf/negative rejected per row), accepts YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD dates, reports bad rows with 1-based line numbers (header is line 1) without aborting the batch, and handles duplicate ids with error/skip/merge policies. Segment export filters by tags, stages, tiers, owner, and minimum amount.
+- Command line interface: crm-lite with subcommands add-customer, list, add-followup, stage, timeline, funnel, tiers, pipeline, forecast, health, reminders, dedupe, merge, plan-add, enroll, sequence-due, sequence-done, import, export, export-segment. Data file defaults to crm.json.
+- JSON persistence is backward compatible: 0.1 files with only customers/followups keys still load.
 
 Install and run:
 - From source: PYTHONPATH=src python3 examples/demo.py
 - Install: pip install .
-- Tests: PYTHONPATH=src python3 -m unittest discover -s tests -v
+- Tests: PYTHONPATH=src:. python3 -m unittest discover -s tests -v
+- Benchmarks: PYTHONPATH=src python3 benchmarks/bench.py
 
 Typical scenarios:
-- A sales team of 1 to 20 people moving off spreadsheets.
-- Trade-show or social-media leads that need tagging and follow-up tracking.
-- Weekly funnel and tier reports for a sales manager.
-- Migrating a customer list from Excel or another CRM via CSV with per-row error reporting.
-- Tiered maintenance of key accounts and reactivation of stale customers.
+- A freelancer or sales team of 1 to 20 people moving off spreadsheets.
+- Trade-show or social-media leads that need tagging, sequencing, and follow-up tracking.
+- Weekly funnel, pipeline bottleneck, and revenue forecast reports for a sales manager.
+- Migrating a customer list from Excel or another CRM via CSV with per-row error reporting and duplicate merging.
+- Tiered maintenance of key accounts and reactivation of low-health or stale customers.
+
+Positioning vs large CRMs:
+- GitHub topic crm has 9,964 repositories; the leader twentyhq/twenty has 62,102 stars (demand heat score 85).
+- crm-lite differs by being zero-dependency and local-file based, scriptable through a library API and CLI, with every metric formula stated in code. It is not a multi-user SaaS replacement: no concurrent-write locking, no permission system, no web UI.
 
 Limitations:
 - Single JSON file storage; no locking or merge for concurrent writers.
-- Funnel conversion is a current-stage snapshot, not historical stage-transition rates; stage history is on the roadmap.
-- Tiering is threshold-based only; no RFM or churn prediction models.
-- Reminders are generated as a list; sending notifications requires an external scheduler or integration.
+- Health score and revenue forecast are transparent heuristics/estimates, not churn models or revenue guarantees.
+- Reminders are generated as a list or ICS file; sending notifications requires an external scheduler or integration.
 - JSON full-file reads and writes slow down at very large scale (around 100k customers); a database edition would be needed beyond that.
